@@ -41,3 +41,9 @@ Complete local replacement for the discontinued **Efergy Engage** cloud & mobile
 
 ## Credits & References
 - **Efergy Hub protocol emulation & SQLite/MQTT backend (`readings.db`):** [DevOldSchool/powermeter_hub_server](https://github.com/DevOldSchool/powermeter_hub_server)
+
+---
+
+## License & Disclaimer
+- **License:** [CC BY-NC-SA 4.0](LICENSE) — Free for personal and non-commercial use. **Commercial use is strictly prohibited.**
+- **Disclaimer:** This software and documentation are provided **"as is"** without any warranty. Installing and using this project is **entirely at your own risk**; the author assumes no liability for any damages or losses.

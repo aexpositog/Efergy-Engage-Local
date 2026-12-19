@@ -41,3 +41,9 @@ Sustituto 100% local de la nube y app móvil **Efergy Engage**, reutilizando tu 
 
 ## Créditos y referencias
 - **Emulación del protocolo del Hub y backend SQLite/MQTT (`readings.db`):** [DevOldSchool/powermeter_hub_server](https://github.com/DevOldSchool/powermeter_hub_server)
+
+---
+
+## Licencia y exención de responsabilidad
+- **Licencia:** [CC BY-NC-SA 4.0](LICENSE) — Uso libre únicamente para fines personales y no comerciales. **Queda prohibida cualquier comercialización.**
+- **Responsabilidad:** Este software y su documentación se ofrecen **"tal cual"**, sin garantías de ningún tipo. Su instalación y uso se realizan **bajo tu propia responsabilidad**, quedando el autor exento de cualquier reclamación por daños.
