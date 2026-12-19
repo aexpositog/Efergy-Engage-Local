@@ -8,6 +8,9 @@ Sustituto 100% local de la nube y app móvil **Efergy Engage**, reutilizando tu 
 
 ## Arquitectura
 
+> [!WARNING]
+> **Seguridad eléctrica:** Si vas a instalar o mover la pinza amperimétrica de Efergy dentro del cuadro eléctrico, corta siempre antes el interruptor general y no manipules cables con tensión sin la cualificación adecuada. Realizas cualquier instalación bajo tu exclusiva responsabilidad.
+
 ![Arquitectura Efergy Hub y Raspberry Pi 3](docs/images/architecture-diagram.jpg)
 
 1. El **Transmisor Efergy** envía las lecturas cada 10 segundos por `433 MHz` al **Efergy Hub (`HH-1.0`)**.

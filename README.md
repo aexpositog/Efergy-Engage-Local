@@ -8,6 +8,9 @@ Complete local replacement for the discontinued **Efergy Engage** cloud & mobile
 
 ## Architecture
 
+> [!WARNING]
+> **Electrical Safety:** If you are installing or adjusting the Efergy CT clamp inside your electrical panel, always turn off the main breaker first and never work on live mains wiring unless qualified. You perform any installation at your own risk.
+
 ![Efergy Hub & Raspberry Pi 3 Architecture](docs/images/architecture-diagram.jpg)
 
 1. The **Efergy Transmitter** sends 433 MHz readings every 10 seconds to the **Efergy Hub (`HH-1.0`)**.
