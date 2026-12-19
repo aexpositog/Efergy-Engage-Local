@@ -1,0 +1,20 @@
+services:
+  efergy-engage-app:
+    build: .
+    container_name: efergy-engage-app
+    ports:
+      - "8088:8088"
+    volumes:
+      - /home/aexpositog/efergy/powermeter_hub_server/hub-server/data:/data:rw
+      - ./config:/config:rw
+    environment:
+      TZ: Europe/Madrid
+      DB_PATH: /data/readings.db
+      CONFIG_PATH: /config/settings.json
+      STATIC_DIR: /app/static
+      PORT: 8088
+      MAINS_VOLTAGE: 230
+      POWER_FACTOR: 0.6
+      DEFAULT_TARIFF: 0.15
+      DEFAULT_BUDGET: 60.0
+    restart: unless-stopped

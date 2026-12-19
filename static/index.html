@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1D2327" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Efergy Engage</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-bubble">
+        <span>efergy</span>
+      </div>
+      <span class="brand-sub">engage</span>
+    </div>
+    <div class="status-pill" id="statusPill">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">Conectando...</span>
+    </div>
+  </header>
+
+  <main class="content">
+    <!-- TAB 1: AHORA -->
+    <section id="tab-now" class="tab-panel active">
+      <div class="card gauge-card">
+        <div class="card-header">
+          <span>CONSUMO ACTUAL</span>
+          <div class="header-right">
+            <span class="period-badge" id="activePeriodBadge">--</span>
+            <button class="unit-toggle" id="unitToggle" title="Cambiar W / kW">W</button>
+          </div>
+        </div>
+
+        <div class="gauge-wrap" id="gaugeWrap">
+          <svg viewBox="0 0 260 190" class="gauge-svg">
+            <path d="M 42 162 A 100 100 0 1 1 218 162" fill="none" stroke="#E5E9EC" stroke-width="18" stroke-linecap="round" />
+            <path id="gaugeArc" d="M 42 162 A 100 100 0 1 1 218 162" fill="none" stroke="#76BD1D" stroke-width="18" stroke-linecap="round" stroke-dasharray="418.88" stroke-dashoffset="418.88" />
+          </svg>
+          <div class="gauge-center">
+            <div class="gauge-value" id="liveWatts">---</div>
+            <div class="gauge-unit" id="liveUnit">W</div>
+            <div class="gauge-cost" id="liveCostHour">-- €/h</div>
+          </div>
+        </div>
+
+        <div class="gauge-footer">
+          <div class="mini-stat">
+            <span class="label">Proyección diaria</span>
+            <strong id="estDay">-- €/día</strong>
+          </div>
+          <div class="divider"></div>
+          <div class="mini-stat">
+            <span class="label">Última lectura</span>
+            <strong id="lastAge">--</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE LIVE CHART -->
+      <div class="card" id="chartCard">
+        <div class="card-header">
+          <span id="chartTitle">GRÁFICA EN VIVO (30m)</span>
+          <div class="zoom-controls">
+            <button id="zoomOutBtn" title="Alejar">−</button>
+            <button id="zoomInBtn" title="Acercar">+</button>
+            <button id="zoomResetBtn" title="Restablecer">1x</button>
+            <button id="fullscreenChartBtn" title="Pantalla completa / Horizontal">⛶</button>
+          </div>
+        </div>
+
+        <div class="time-pills" id="timePills">
+          <button data-min="15">15m</button>
+          <button data-min="30" class="active">30m</button>
+          <button data-min="60">1h</button>
+          <button data-min="180">3h</button>
+          <button data-min="360">6h</button>
+          <button data-min="720">12h</button>
+          <button data-min="1440">24h</button>
+        </div>
+
+        <div class="spark-tooltip" id="sparkTooltip">Toca o pellizca la gráfica para hacer zoom y moverte</div>
+
+        <div class="spark-wrap" id="sparkWrap">
+          <svg id="sparkSvg" viewBox="0 0 320 110" preserveAspectRatio="none" class="spark-svg">
+            <g id="sparkSegments"></g>
+            <line id="sparkCrosshair" x1="-10" y1="0" x2="-10" y2="110" stroke="#1D2327" stroke-width="1.2" stroke-dasharray="3 2" style="display:none;" />
+            <circle id="sparkCursor" cx="-10" cy="-10" r="4" fill="#1D2327" stroke="#fff" stroke-width="1.5" style="display:none;" />
+          </svg>
+          <div class="spark-axis">
+            <span id="sparkStart">--:--</span>
+            <span id="sparkMid">--:--</span>
+            <span id="sparkEnd">--:--</span>
+          </div>
+          <div class="spark-labels">
+            <span id="sparkMin">Mín: --</span>
+            <span id="sparkZoomInfo">Zoom: 1.0x</span>
+            <span id="sparkMax">Máx: --</span>
+          </div>
+          <input type="range" id="panSlider" class="pan-slider" min="0" max="100" value="100" style="display:none;" />
+        </div>
+      </div>
+
+      <!-- SUMMARY GRID -->
+      <div class="summary-grid">
+        <div class="card stat-card">
+          <span class="stat-title">Hoy (electricidad)</span>
+          <div class="stat-cost" id="costToday">-- €</div>
+          <div class="stat-kwh" id="kwhToday">-- kWh</div>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-title">Ayer (electricidad)</span>
+          <div class="stat-cost" id="costYesterday">-- €</div>
+          <div class="stat-kwh" id="kwhYesterday">-- kWh</div>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-title">Esta semana</span>
+          <div class="stat-cost" id="costWeek">-- €</div>
+          <div class="stat-kwh" id="kwhWeek">-- kWh</div>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-title">Este mes (electricidad)</span>
+          <div class="stat-cost" id="costMonth">-- €</div>
+          <div class="stat-kwh" id="kwhMonth">-- kWh</div>
+        </div>
+      </div>
+
+      <!-- BUDGET & FORECAST -->
+      <div class="card">
+        <div class="card-header">
+          <span>PRESUPUESTO Y PREVISIÓN MENSUAL</span>
+          <span class="sub-badge" id="budgetPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="budgetBar" style="width: 0%"></div>
+        </div>
+        <div class="budget-meta">
+          <span id="budgetUsed">Total actual: 0.00 €</span>
+          <span id="budgetTotal">Objetivo: 60.00 €</span>
+        </div>
+
+        <div class="breakdown-box">
+          <div class="breakdown-row">
+            <span>Electricidad acumulada</span>
+            <strong id="bdEnergy">-- €</strong>
+          </div>
+          <div class="breakdown-row">
+            <span>Potencia contratada acumulada</span>
+            <strong id="bdPower">-- €</strong>
+          </div>
+          <div class="breakdown-row">
+            <span>Alquiler contador + Bono social</span>
+            <strong id="bdOther">-- €</strong>
+          </div>
+          <div class="breakdown-row">
+            <span>Impuestos (Imp. Eléctrico + IVA)</span>
+            <strong id="bdTaxes">-- €</strong>
+          </div>
+          <div class="breakdown-row period-split" id="bdPeriodSplit" style="display:none;">
+            <span class="p-chip punta" id="bdPunta">Punta: --</span>
+            <span class="p-chip llano" id="bdLlano">Llano: --</span>
+            <span class="p-chip valle" id="bdValle">Valle: --</span>
+          </div>
+        </div>
+
+        <div class="forecast-box">
+          <div>
+            <span class="forecast-label">Previsión recibo fin de mes</span>
+            <span class="forecast-sub" id="forecastSub">Según consumo medio diario</span>
+          </div>
+          <div class="forecast-val" id="forecastTotal">-- €</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HISTÓRICO -->
+    <section id="tab-history" class="tab-panel">
+      <div class="card">
+        <div class="period-tabs period-tabs-5" id="periodTabs">
+          <button data-period="day" class="active">Día</button>
+          <button data-period="week">Semana</button>
+          <button data-period="month">Mes</button>
+          <button data-period="year">Año</button>
+          <button data-period="custom">Rango</button>
+        </div>
+
+        <div class="date-nav" id="dateNav">
+          <button id="prevDate" class="nav-arrow">&#9664;</button>
+          <span id="dateLabel">Hoy</span>
+          <button id="nextDate" class="nav-arrow">&#9654;</button>
+        </div>
+
+        <div class="custom-range" id="customRange" style="display:none;">
+          <input type="date" id="rangeStart" />
+          <span>a</span>
+          <input type="date" id="rangeEnd" />
+          <button id="applyRangeBtn" class="btn-apply">Ver</button>
+        </div>
+
+        <div class="history-totals">
+          <div>
+            <span class="label">Total periodo</span>
+            <strong id="histTotalKwh">-- kWh</strong>
+          </div>
+          <div class="metric-switch" id="metricSwitch">
+            <button data-metric="kwh" class="active">kWh</button>
+            <button data-metric="cost">€</button>
+          </div>
+          <div style="text-align: right;">
+            <span class="label">Coste electricidad</span>
+            <strong id="histTotalCost">-- €</strong>
+          </div>
+        </div>
+
+        <div class="bar-tooltip" id="barTooltip">Toca una barra para ver el detalle</div>
+        <div class="td-legend">
+          <span><i class="dot-valle"></i> Valle</span>
+          <span><i class="dot-llano"></i> Llano</span>
+          <span><i class="dot-punta"></i> Punta</span>
+        </div>
+        <div class="bars-container" id="barsContainer"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AJUSTES -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <span>TARIFA ELÉCTRICA</span>
+        </div>
+        <form id="settingsForm" class="settings-form">
+          <div class="mode-switch" id="tariffModeSwitch">
+            <button type="button" data-mode="single" class="active">Tarifa única</button>
+            <button type="button" data-mode="2.0td">3 Tramos (2.0TD)</button>
+          </div>
+
+          <div id="singleTariffBox">
+            <label>
+              <span>Precio único (€/kWh)</span>
+              <input type="number" step="0.0001" min="0" id="inpTariff" />
+            </label>
+          </div>
+
+          <div id="td20TariffBox" style="display:none;">
+            <div class="td-grid">
+              <label>
+                <span class="tag-punta">Punta (€/kWh)</span>
+                <input type="number" step="0.0001" min="0" id="inpPunta" />
+              </label>
+              <label>
+                <span class="tag-llano">Llano (€/kWh)</span>
+                <input type="number" step="0.0001" min="0" id="inpLlano" />
+              </label>
+              <label>
+                <span class="tag-valle">Valle (€/kWh)</span>
+                <input type="number" step="0.0001" min="0" id="inpValle" />
+              </label>
+            </div>
+
+            <div class="td-info">
+              <div class="td-info-title">Horarios Tarifa 2.0TD (España)</div>
+              <div class="td-row"><span class="dot-punta"></span><strong>Punta:</strong> L–V de 10:00 a 14:00 y de 18:00 a 22:00</div>
+              <div class="td-row"><span class="dot-llano"></span><strong>Llano:</strong> L–V de 08:00 a 10:00, 14:00 a 18:00 y 22:00 a 00:00</div>
+              <div class="td-row"><span class="dot-valle"></span><strong>Valle:</strong> L–V de 00:00 a 08:00, y 24h Sábados, Domingos y festivos</div>
+            </div>
+          </div>
+
+          <div class="section-sep">CAMBIO DE TARIFA POR FECHA (OPCIONAL)</div>
+          <div class="two-col">
+            <label>
+              <span>Fecha desde la que aplica la tarifa actual</span>
+              <input type="date" id="inpSwitchDate" />
+            </label>
+            <label>
+              <span>Tarifa anterior a esa fecha</span>
+              <select id="inpPrevTariffMode">
+                <option value="2.0td">3 Tramos (2.0TD)</option>
+                <option value="single">Tarifa única</option>
+              </select>
+            </label>
+          </div>
+          <div class="td-info" style="margin-top:6px;">
+            <div class="td-row">Si indicas una fecha, los días anteriores conservan el cálculo con la tarifa anterior y desde esa fecha en adelante se aplica la tarifa seleccionada arriba.</div>
+          </div>
+
+          <div class="section-sep">POTENCIA CONTRATADA (kW)</div>
+          <div class="two-col">
+            <label>
+              <span>Potencia Punta (kW)</span>
+              <input type="number" step="0.01" min="0" id="inpPowerPuntaKw" required />
+            </label>
+            <label>
+              <span>Potencia Valle (kW)</span>
+              <input type="number" step="0.01" min="0" id="inpPowerValleKw" required />
+            </label>
+          </div>
+
+          <div class="section-sep">PRECIO POTENCIA (€/kW día)</div>
+          <div class="two-col">
+            <label>
+              <span>Potencia Punta (€/kW día)</span>
+              <input type="number" step="0.0001" min="0" id="inpPricePowerPunta" required />
+            </label>
+            <label>
+              <span>Potencia Valle (€/kW día)</span>
+              <input type="number" step="0.0001" min="0" id="inpPricePowerValle" required />
+            </label>
+          </div>
+
+          <div id="prevPowerBox" style="display:none;">
+            <div class="section-sep">PRECIO POTENCIA ANTERIOR A LA FECHA (€/kW día)</div>
+            <div class="two-col">
+              <label>
+                <span>Potencia Punta anterior (€/kW día)</span>
+                <input type="number" step="0.0001" min="0" id="inpPrevPricePowerPunta" />
+              </label>
+              <label>
+                <span>Potencia Valle anterior (€/kW día)</span>
+                <input type="number" step="0.0001" min="0" id="inpPrevPricePowerValle" />
+              </label>
+            </div>
+          </div>
+
+          <div class="section-sep">OTROS CONCEPTOS (€/día)</div>
+          <div class="two-col">
+            <label>
+              <span>Alquiler aparato medida (€/día)</span>
+              <input type="number" step="0.0001" min="0" id="inpRentalDay" required />
+            </label>
+            <label>
+              <span>Financiación Bono Social (€/día)</span>
+              <input type="number" step="0.000001" min="0" id="inpBonoDay" required />
+            </label>
+          </div>
+
+          <div class="section-sep">IMPUESTOS Y PRESUPUESTO</div>
+          <div class="two-col">
+            <label>
+              <span>Imp. eléctrico (%)</span>
+              <input type="number" step="0.00001" min="0" id="inpElecTax" required />
+            </label>
+            <label>
+              <span>IVA (%)</span>
+              <input type="number" step="0.1" min="0" id="inpIva" required />
+            </label>
+          </div>
+
+          <label>
+            <span>Presupuesto mensual objetivo (€)</span>
+            <input type="number" step="1" min="1" id="inpBudget" required />
+          </label>
+
+          <div class="section-sep">CALIBRACIÓN MEDIDOR</div>
+          <div class="two-col">
+            <label>
+              <span>Voltaje (V)</span>
+              <input type="number" step="1" min="100" max="260" id="inpVoltage" required />
+            </label>
+            <label>
+              <span>Factor potencia</span>
+              <input type="number" step="0.05" min="0.1" max="1.0" id="inpPF" required />
+            </label>
+          </div>
+          <label>
+            <span>Desfase reactiva / standby a restar (W)</span>
+            <input type="number" step="1" min="0" max="2000" id="inpOffsetW" required />
+          </label>
+
+          <button type="submit" class="btn-primary">Guardar cambios</button>
+          <div id="saveMsg" class="save-msg"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span>INSTALAR EN ANDROID</span>
+        </div>
+        <p class="install-hint">
+          Abre esta página en <strong>Chrome</strong> en tu móvil Android y pulsa en el menú (⋮) →
+          <strong>"Añadir a pantalla de inicio"</strong> o <strong>"Instalar aplicación"</strong>.
+        </p>
+        <button id="installBtn" class="btn-secondary" style="display: none;">Instalar App ahora</button>
+      </div>
+    </section>
+
+    <!-- TAB 4: EXPORTAR -->
+    <section id="tab-export" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <span>EXPORTAR DATOS DE CONSUMO</span>
+        </div>
+        <p class="install-hint">
+          Selecciona el rango de fechas y el nivel de detalle para descargar tus mediciones en formato compatible con <strong>Excel (.xls)</strong> o <strong>CSV</strong>.
+        </p>
+        <div class="export-form">
+          <div class="two-col">
+            <label>
+              <span>Fecha inicio</span>
+              <input type="date" id="expStart" />
+            </label>
+            <label>
+              <span>Fecha fin</span>
+              <input type="date" id="expEnd" />
+            </label>
+          </div>
+          <label>
+            <span>Detalle de los datos</span>
+            <select id="expGranularity">
+              <option value="raw">Todas las lecturas (cada 10 s)</option>
+              <option value="hourly">Resumen por horas (kWh y coste)</option>
+              <option value="daily">Resumen por días (kWh y coste)</option>
+            </select>
+          </label>
+          <div class="export-actions">
+            <button type="button" id="expCsvBtn" class="btn-secondary">Descargar CSV</button>
+            <button type="button" id="expXlsBtn" class="btn-primary">Descargar XLS (Excel)</button>
+          </div>
+          <div id="expMsg" class="save-msg"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FULLSCREEN CHART MODAL -->
+  <div id="chartModal" class="fs-modal" style="display:none;">
+    <div class="fs-topbar">
+      <div class="fs-title-wrap">
+        <span class="fs-title" id="fsTitle">GRÁFICA EN VIVO</span>
+        <span class="fs-tooltip" id="fsTooltip">Toca o pasa el cursor para ver hora y consumo</span>
+      </div>
+      <div class="fs-actions">
+        <button id="fsZoomOutBtn" title="Alejar">−</button>
+        <button id="fsZoomInBtn" title="Acercar">+</button>
+        <button id="fsZoomResetBtn" title="Restablecer">1x</button>
+        <button id="fsRotateBtn" title="Girar horizontal">⟳ Horizontal</button>
+        <button id="fsCloseBtn" class="fs-close" title="Cerrar">✕</button>
+      </div>
+    </div>
+    <div class="fs-range-bar">
+      <input type="datetime-local" id="fsStart" />
+      <span>→</span>
+      <input type="datetime-local" id="fsEnd" />
+      <button id="fsApplyBtn" class="btn-apply">Ver fechas</button>
+      <button id="fsLiveBtn" class="fs-live-btn active">En vivo</button>
+    </div>
+    <div class="fs-chart-wrap" id="fsWrap">
+      <svg id="fsSvg" viewBox="0 0 800 300" preserveAspectRatio="none" class="fs-svg">
+        <g id="fsSegments"></g>
+        <line id="fsCrosshair" x1="-10" y1="0" x2="-10" y2="300" stroke="#1D2327" stroke-width="1.5" stroke-dasharray="4 3" style="display:none;" />
+        <circle id="fsCursor" cx="-10" cy="-10" r="5" fill="#1D2327" stroke="#fff" stroke-width="2" style="display:none;" />
+      </svg>
+      <div class="spark-axis">
+        <span id="fsStartLbl">--:--</span>
+        <span id="fsMidLbl">--:--</span>
+        <span id="fsEndLbl">--:--</span>
+      </div>
+      <div class="spark-labels">
+        <span id="fsMin">Mín: --</span>
+        <span id="fsZoomInfo">Zoom: 1.0x</span>
+        <span id="fsMax">Máx: --</span>
+      </div>
+      <input type="range" id="fsPanSlider" class="pan-slider" min="0" max="100" value="100" style="display:none;" />
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="now">
+      <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      <span>Ahora</span>
+    </button>
+    <button class="nav-btn" data-tab="history">
+      <svg viewBox="0 0 24 24"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg>
+      <span>Histórico</span>
+    </button>
+    <button class="nav-btn" data-tab="export">
+      <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
+      <span>Exportar</span>
+    </button>
+    <button class="nav-btn" data-tab="settings">
+      <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+      <span>Ajustes</span>
+    </button>
+  </nav>
+
+  <script src="/app.js"></script>
+</body>
+</html>

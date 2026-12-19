@@ -1,0 +1,11 @@
+# Runtime data & local settings (never commit personal data)
+config/
+data/
+*.db
+*.db-wal
+*.db-shm
+settings.json
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
