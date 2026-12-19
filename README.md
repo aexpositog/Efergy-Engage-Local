@@ -47,3 +47,4 @@ Complete local replacement for the discontinued **Efergy Engage** cloud & mobile
 ## License & Disclaimer
 - **License:** [CC BY-NC-SA 4.0](LICENSE) — Free for personal and non-commercial use. **Commercial use is strictly prohibited.**
 - **Disclaimer:** This software and documentation are provided **"as is"** without any warranty. Installing and using this project is **entirely at your own risk**; the author assumes no liability for any damages or losses.
+- **Trademarks:** *Efergy* and *Efergy Engage* are trademarks of their respective owners. This is an independent community project with no official affiliation.

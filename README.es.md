@@ -47,3 +47,4 @@ Sustituto 100% local de la nube y app móvil **Efergy Engage**, reutilizando tu 
 ## Licencia y exención de responsabilidad
 - **Licencia:** [CC BY-NC-SA 4.0](LICENSE) — Uso libre únicamente para fines personales y no comerciales. **Queda prohibida cualquier comercialización.**
 - **Responsabilidad:** Este software y su documentación se ofrecen **"tal cual"**, sin garantías de ningún tipo. Su instalación y uso se realizan **bajo tu propia responsabilidad**, quedando el autor exento de cualquier reclamación por daños.
+- **Marcas registradas:** *Efergy* y *Efergy Engage* son marcas comerciales de sus respectivos propietarios. Este es un proyecto independiente de la comunidad sin afiliación oficial.
